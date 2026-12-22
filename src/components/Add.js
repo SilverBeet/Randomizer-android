@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Modal, Text, TextInput, TouchableOpacity, View, StyleSheet, Image } from 'react-native';
+import { Modal, Text, TextInput, TouchableOpacity, View, StyleSheet, Image, Platform } from 'react-native';
 import { _storeData, _retrieveData, _clearData } from './RandomStore';
 
 export default class Add extends Component {
@@ -40,6 +40,8 @@ export default class Add extends Component {
           <View style={styles.body}>
             <View style={styles.closeBtnWrapper}>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Close"
                 onPress={() => {
                   this.setModalVisible(!this.state.modalVisible);
                 }}
@@ -79,6 +81,8 @@ export default class Add extends Component {
         </Modal>
 
         <TouchableOpacity 
+          accessibilityRole="button"
+          accessibilityLabel="Open Add Modal"
           onPress={() => {
             this.setModalVisible(true);
           }}
@@ -102,6 +106,7 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     backgroundColor: '#813434',
+    paddingTop: Platform.OS === 'ios' ? 54 : 0,
   },
   formWrapper: {
     margin: '10%',

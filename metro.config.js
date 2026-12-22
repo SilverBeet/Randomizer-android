@@ -1,17 +1,15 @@
-/**
- * Metro configuration for React Native
- * https://github.com/facebook/react-native
- *
- * @format
- */
+const path = require('path');
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
-module.exports = {
-  transformer: {
-    getTransformOptions: async () => ({
-      transform: {
-        experimentalImportSupport: false,
-        inlineRequires: false,
-      },
-    }),
+const config = {
+  resolver: {
+    extraNodeModules: {
+      '@react-native-community/async-storage': path.resolve(
+        __dirname,
+        'node_modules/@react-native-async-storage/async-storage',
+      ),
+    },
   },
 };
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);

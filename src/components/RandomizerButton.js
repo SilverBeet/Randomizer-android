@@ -12,6 +12,8 @@ export default class RandomizerButton extends Component {
         return (
             <View style={styles.buttonWrapper}>
                 <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Randomize"
                     style={styles.button}
                     onPress={this.props.onPress}
                 >

@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { StyleSheet, View, StatusBar } from 'react-native';
+import { StyleSheet, View, StatusBar, Platform } from 'react-native';
 import Randomizer from './src/components/Randomizer';
 import SplashScreen from './src/components/splashScreen';
 
@@ -54,5 +54,6 @@ const styles = StyleSheet.create({
 		height: '100%',
 		width: '100%',
 		backgroundColor: '#813434',
+		paddingTop: Platform.OS === 'ios' ? 54 : 0,
 	}
 });

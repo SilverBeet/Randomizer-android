@@ -23,9 +23,11 @@ export default class Randomizer extends Component {
     }
 
     async updateData() {
+        const data = JSON.parse(await _retrieveData());
         this.setState({
-            randomData: JSON.parse(await _retrieveData()),
+            randomData: data,
         })
+        return data;
     }
 
     async setFormOnMount() {
@@ -51,13 +53,13 @@ export default class Randomizer extends Component {
         return this.current;
     } 
     async randomize () {
-        await this.updateData();
-        if (this.state.randomData !== null) {
-            const randomInt = this.randomizeNumber(this.state.randomData.length)
+        const storedData = await this.updateData();
+        if (storedData !== null) {
+            const randomInt = this.randomizeNumber(storedData.length)
             if (randomInt < 0) return;
             const randomData = {
-                food: this.state.randomData[randomInt].food,
-                drink: this.state.randomData[randomInt].drink
+                food: storedData[randomInt].food,
+                drink: storedData[randomInt].drink
             }
             this.setState({
                 form: randomData
