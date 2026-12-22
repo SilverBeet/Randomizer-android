@@ -4,7 +4,7 @@ import React, { Component } from 'react';
 import { StyleSheet, TextInput, Text, View } from 'react-native';
 import RandomizerButton from './RandomizerButton';
 import Add from './Add';
-import { _retrieveData } from './RandomStore';
+import { _retrieveData, _initializePresets } from './RandomStore';
 
 export default class Randomizer extends Component {
     constructor (props) {
@@ -18,8 +18,9 @@ export default class Randomizer extends Component {
         }
     }
     async componentDidMount() {
-        await this.updateData();
-        await this.setFormOnMount();
+        await _initializePresets();
+        const storedData = await this.updateData();
+        await this.setFormOnMount(storedData);
     }
 
     async updateData() {
@@ -30,12 +31,12 @@ export default class Randomizer extends Component {
         return data;
     }
 
-    async setFormOnMount() {
-        if (this.state.randomData !== null && this.state.randomData < 0) {
-            const randomInt = this.randomizeNumber(this.state.randomData.length)
+    async setFormOnMount(storedData = this.state.randomData) {
+        if (storedData !== null && storedData.length > 0) {
+            const randomInt = this.randomizeNumber(storedData.length)
             if (randomInt < 0) return;
             this.setState({
-                form: this.state.randomData[randomInt],
+                form: storedData[randomInt],
             })
         }
     }

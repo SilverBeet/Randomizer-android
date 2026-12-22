@@ -3,6 +3,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import AsyncStorage from '@react-native-community/async-storage';
 import App from '../App';
+import { DEFAULT_PRESETS } from '../src/components/RandomStore';
 
 const flushMicrotasks = async () => {
   for (let i = 0; i < 10; i++) {
@@ -20,7 +21,7 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('renders splash screen initially and transitions to Randomizer after 2 seconds', async () => {
+  it('renders splash screen initially and loads a default preset after 2 seconds', async () => {
     let tree;
     await act(async () => {
       tree = ReactTestRenderer.create(<App />);
@@ -36,15 +37,15 @@ describe('App', () => {
 
     const inputs = tree.root.findAllByType(TextInput);
     expect(inputs.length).toBe(2);
-    expect(inputs[0].props.value).toBe('No Data');
-    expect(inputs[1].props.value).toBe('No Data');
+    expect(DEFAULT_PRESETS.map(p => p.food)).toContain(inputs[0].props.value);
+    expect(DEFAULT_PRESETS.map(p => p.drink)).toContain(inputs[1].props.value);
 
     await act(async () => {
       tree.unmount();
     });
   });
 
-  it('adds custom food and drink via Add modal and randomizes stored items', async () => {
+  it('adds custom food and drink via Add modal alongside presets and randomizes', async () => {
     let tree;
     await act(async () => {
       tree = ReactTestRenderer.create(<App />);
@@ -70,15 +71,6 @@ describe('App', () => {
     const addButton = modalTouchables[1];
 
     await act(async () => {
-      modalInputs[0].props.onChangeText('Pizza');
-      modalInputs[1].props.onChangeText('Cola');
-    });
-    await act(async () => {
-      addButton.props.onPress();
-      await flushMicrotasks();
-    });
-
-    await act(async () => {
       modalInputs[0].props.onChangeText('Tacos');
       modalInputs[1].props.onChangeText('Water');
     });
@@ -88,10 +80,7 @@ describe('App', () => {
     });
 
     const stored = JSON.parse(await AsyncStorage.getItem('sustenance'));
-    expect(stored).toEqual([
-      { food: 'Pizza', drink: 'Cola' },
-      { food: 'Tacos', drink: 'Water' },
-    ]);
+    expect(stored).toEqual([...DEFAULT_PRESETS, { food: 'Tacos', drink: 'Water' }]);
 
     await act(async () => {
       closeButton.props.onPress();
@@ -107,15 +96,15 @@ describe('App', () => {
     const mainInputs = tree.root
       .findAllByType(TextInput)
       .filter(input => input.props.editable === false);
-    expect(['Pizza', 'Tacos']).toContain(mainInputs[0].props.value);
-    expect(['Cola', 'Water']).toContain(mainInputs[1].props.value);
+    expect(stored.map(item => item.food)).toContain(mainInputs[0].props.value);
+    expect(stored.map(item => item.drink)).toContain(mainInputs[1].props.value);
 
     await act(async () => {
       tree.unmount();
     });
   });
 
-  it('keeps No Data when randomizing with empty storage', async () => {
+  it('shows No Data if storage is cleared after mount and dice is pressed', async () => {
     let tree;
     await act(async () => {
       tree = ReactTestRenderer.create(<App />);
@@ -125,6 +114,8 @@ describe('App', () => {
       jest.advanceTimersByTime(2000);
       await flushMicrotasks();
     });
+
+    await AsyncStorage.clear();
 
     const diceButton = tree.root.findAllByType(TouchableOpacity).slice(-1)[0];
     await act(async () => {
